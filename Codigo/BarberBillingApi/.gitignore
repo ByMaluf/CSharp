@@ -1,0 +1,11 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+TestResults/
+*.user
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+appsettings.Local.json

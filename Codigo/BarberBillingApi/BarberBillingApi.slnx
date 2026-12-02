@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="BarberBillingApi.Api/BarberBillingApi.Api.csproj" />
+  <Project Path="BarberBillingApi.Tests/BarberBillingApi.Tests.csproj" />
+</Solution>

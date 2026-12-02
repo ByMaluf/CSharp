@@ -1,0 +1,50 @@
+@host = http://localhost:5080
+@id = SUBSTITUA-PELO-GUID-RETORNADO
+
+### Criar faturamento
+POST {{host}}/api/billings
+Content-Type: application/json
+
+{
+  "date": "2024-03-04",
+  "barberName": "João",
+  "clientName": "Cliente de exemplo",
+  "serviceName": "Corte de cabelo",
+  "amount": 250,
+  "paymentMethod": "Cartao",
+  "status": "Pago",
+  "notes": null
+}
+
+### Listar
+GET {{host}}/api/billings?startDate=2024-03-04&endDate=2024-03-10&page=1&pageSize=10&sortBy=amount&sortDirection=desc
+
+### Total
+GET {{host}}/api/billings/total?startDate=2024-03-04&endDate=2024-03-10
+
+### Buscar por ID
+GET {{host}}/api/billings/{{id}}
+
+### Atualizar (cancelamento)
+PUT {{host}}/api/billings/{{id}}
+Content-Type: application/json
+
+{
+  "date": "2024-03-04",
+  "barberName": "João",
+  "clientName": "Cliente de exemplo",
+  "serviceName": "Corte de cabelo",
+  "amount": 0,
+  "paymentMethod": "Cartao",
+  "status": "Cancelado",
+  "notes": "Cancelamento"
+}
+
+### PDF
+GET {{host}}/api/reports/pdf?weekStart=2024-03-04
+
+### Excel
+GET {{host}}/api/reports/excel?weekStart=2024-03-04
+
+### Excluir
+DELETE {{host}}/api/billings/{{id}}
