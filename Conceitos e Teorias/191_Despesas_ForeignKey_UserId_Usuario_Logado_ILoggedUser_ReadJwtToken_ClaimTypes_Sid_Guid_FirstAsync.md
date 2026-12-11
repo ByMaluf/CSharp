@@ -722,7 +722,7 @@ O predicado da consulta precisa ser compatível com o provedor utilizado.
 
 ## 33. Implementação consolidada — estado intermediário
 
-O código abaixo representa a intenção da aula. A origem do token ainda não foi implementada. O comentário seguido de throw é uma marcação didática explícita da pendência, não uma linha adicionada pelo professor. Assim, o exemplo não finge possuir uma integração que ainda não existe.
+O código abaixo representa a intenção da aula. A origem do token ainda não foi implementada. A chamada ao método auxiliar GetToken e sua implementação que lança NotImplementedException são marcações didáticas explícitas da pendência, não código adicionado pelo professor. Assim, o exemplo não finge possuir uma integração que ainda não existe.
 
 ```csharp
 using Microsoft.EntityFrameworkCore;
@@ -744,8 +744,7 @@ public class LoggedUser : ILoggedUser
     {
         // PENDENTE: obter o token da requisição autenticada.
         // Na aula, o professor apenas imagina o valor preenchido.
-        string token = throw new NotImplementedException(
-            "A obtenção do token será implementada na próxima aula.");
+        string token = GetToken();
 
         var tokenHandler = new JwtSecurityTokenHandler();
         var jwtToken = tokenHandler.ReadJwtToken(token);
@@ -761,10 +760,14 @@ public class LoggedUser : ILoggedUser
             .FirstAsync(user =>
                 user.UserIdentifier == userIdentifier);
     }
+
+    // Marcador didático: não faz parte da implementação do professor.
+    private string GetToken() => throw new NotImplementedException(
+        "A obtenção do token será implementada na próxima aula.");
 }
 ```
 
-**Atenção:** o trecho com throw é apenas um marcador de pendência e não deve ser usado como implementação funcional. Dependendo da forma escolhida para representar o placeholder, o compilador pode sinalizar a expressão ou código inalcançável. O trecho seguinte ao placeholder reproduz a lógica narrada; sua execução pressupõe um token válido disponível. Não houve compilação independente.
+**Atenção:** GetToken é apenas um marcador de pendência e lança uma exceção deliberadamente. Não deve ser usado como implementação funcional. A lógica após sua chamada pressupõe um token validado disponível. Não houve compilação independente.
 
 A interface correspondente permanece:
 
