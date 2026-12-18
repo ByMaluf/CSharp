@@ -1,13 +1,17 @@
 using BarberBillingApi.Domain;
+using BarberBillingApi.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace BarberBillingApi.Data;
 
-public sealed class BillingRepository(BillingDbContext db) : IBillingRepository
+public sealed class BillingRepository(BillingDbContext db, CurrentUser current) : IBillingRepository
 {
+    // O mesmo filtro atende a listagem, os totais, os relatórios e as operações por ID.
+    private IQueryable<Billing> Owned => db.Billings.Where(x => x.OwnerId == current.Account.Id);
+
     public async Task<List<Billing>> ListAsync(DateOnly? start, DateOnly? end, CancellationToken ct)
     {
-        var query = db.Billings.AsNoTracking();
+        var query = Owned.AsNoTracking();
         if (start.HasValue) query = query.Where(x => x.Date >= start.Value);
         if (end.HasValue) query = query.Where(x => x.Date <= end.Value);
         return await query.ToListAsync(ct);
@@ -15,10 +19,11 @@ public sealed class BillingRepository(BillingDbContext db) : IBillingRepository
 
     // Entidade rastreada para PUT e DELETE.
     public Task<Billing?> FindAsync(Guid id, CancellationToken ct) =>
-        db.Billings.FirstOrDefaultAsync(x => x.Id == id, ct);
+        Owned.FirstOrDefaultAsync(x => x.Id == id, ct);
 
     public async Task AddAsync(Billing billing, CancellationToken ct)
     {
+        billing.OwnerId = current.Account.Id;
         await db.Billings.AddAsync(billing, ct);
     }
 

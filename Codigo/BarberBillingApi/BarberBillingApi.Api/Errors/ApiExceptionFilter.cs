@@ -6,6 +6,8 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BarberBillingApi.Errors;
 
+public sealed class ForbiddenException : Exception { }
+public sealed class ConflictException(string message) : Exception(message) { }
 public sealed class NotFoundException(string message) : Exception(message) { }
 public sealed class BadRequestException(string message) : Exception(message) { }
 
@@ -30,6 +32,12 @@ public sealed class ApiExceptionFilter(ILogger<ApiExceptionFilter> logger) : IEx
                 break;
             case BadRequestException bad:
                 problem = new ProblemDetails { Status = 400, Title = bad.Message };
+                break;
+            case ForbiddenException:
+                problem = new ProblemDetails { Status = 403, Title = "Somente o titular pode alterar esta conta." };
+                break;
+            case ConflictException conflict:
+                problem = new ProblemDetails { Status = 409, Title = conflict.Message };
                 break;
             case NotFoundException notFound:
                 problem = new ProblemDetails { Status = 404, Title = notFound.Message };

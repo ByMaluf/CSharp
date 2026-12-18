@@ -1,8 +1,60 @@
 @host = http://localhost:5080
-@id = SUBSTITUA-PELO-GUID-RETORNADO
+@email = ana@example.org
+@password = Frase-ficticia-para-teste-42
+
+### 1. Cadastrar uma conta local de teste (201)
+# @name registration
+POST {{host}}/api/users
+Content-Type: application/json
+
+{
+  "name": "Ana Silva",
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 2. Entrar (200)
+# @name login
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 3. Consultar o perfil (200)
+GET {{host}}/api/users
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 4. Consultar por ID (200)
+GET {{host}}/api/users/{{registration.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### 5. Atualizar o perfil (200)
+PUT {{host}}/api/users
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Ana Souza",
+  "email": "{{email}}"
+}
+
+### 6. Atualizar pelo próprio ID (200)
+PUT {{host}}/api/users/{{registration.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+Content-Type: application/json
+
+{
+  "name": "Ana Silva Souza",
+  "email": "{{email}}"
+}
 
 ### Criar faturamento
+# @name billing
 POST {{host}}/api/billings
+Authorization: Bearer {{login.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -18,15 +70,19 @@ Content-Type: application/json
 
 ### Listar
 GET {{host}}/api/billings?startDate=2024-03-04&endDate=2024-03-10&page=1&pageSize=10&sortBy=amount&sortDirection=desc
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ### Total
 GET {{host}}/api/billings/total?startDate=2024-03-04&endDate=2024-03-10
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ### Buscar por ID
-GET {{host}}/api/billings/{{id}}
+GET {{host}}/api/billings/{{billing.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ### Atualizar (cancelamento)
-PUT {{host}}/api/billings/{{id}}
+PUT {{host}}/api/billings/{{billing.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
 Content-Type: application/json
 
 {
@@ -42,9 +98,29 @@ Content-Type: application/json
 
 ### PDF
 GET {{host}}/api/reports/pdf?weekStart=2024-03-04
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ### Excel
 GET {{host}}/api/reports/excel?weekStart=2024-03-04
+Authorization: Bearer {{login.response.body.$.accessToken}}
 
 ### Excluir
-DELETE {{host}}/api/billings/{{id}}
+DELETE {{host}}/api/billings/{{billing.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Excluir a própria conta de teste (204)
+DELETE {{host}}/api/users/{{registration.response.body.$.id}}
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Confirmar que o JWT perdeu acesso após a exclusão (401)
+GET {{host}}/api/users
+Authorization: Bearer {{login.response.body.$.accessToken}}
+
+### Confirmar que o login da conta excluída falha (401)
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}

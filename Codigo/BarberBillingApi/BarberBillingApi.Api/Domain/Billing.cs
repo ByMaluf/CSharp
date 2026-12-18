@@ -6,6 +6,7 @@ public enum BillingStatus { Pago, Cancelado }
 public sealed class Billing
 {
     public Guid Id { get; set; }
+    public Guid? OwnerId { get; set; }
     public DateOnly Date { get; set; }
     public string BarberName { get; set; } = "";
     public string ClientName { get; set; } = "";
